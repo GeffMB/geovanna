@@ -1944,15 +1944,97 @@ const Music = (() => {
     const ring = new T.Points(pg, ringMat); sys.add(ring);
 
     // poeira cósmica: brasas que flutuam perto da câmera
-    const EN = small ? 380 : 700, ep = new Float32Array(EN * 3), es = new Float32Array(EN), ec = new Float32Array(EN * 3);
-    for (let i = 0; i < EN; i++) { ep.set([(Math.random() - .5) * 26, (Math.random() - .5) * 18, (Math.random() - .5) * 16 - 2], i * 3); es[i] = Math.random() * 2.6 + .6; ec.set(Math.random() < .7 ? [1.2, .62, .25] : [.6, .8, 1.1], i * 3); }
+    const EN = small ? 1100 : 2000, ep = new Float32Array(EN * 3), es = new Float32Array(EN), ec = new Float32Array(EN * 3);
+    for (let i = 0; i < EN; i++) { ep.set([(Math.random() - .5) * 44, (Math.random() - .5) * 26, (Math.random() - .5) * 44 - 2], i * 3); es[i] = Math.random() * 2.6 + .6; ec.set(Math.random() < .7 ? [1.2, .62, .25] : [.6, .8, 1.1], i * 3); }
     const eg = new T.BufferGeometry(); eg.setAttribute('position', new T.BufferAttribute(ep, 3)); eg.setAttribute('aS', new T.BufferAttribute(es, 1)); eg.setAttribute('aC', new T.BufferAttribute(ec, 3));
     const emberMat = new T.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uPix: { value: renderer.getPixelRatio() } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
       vertexShader: `attribute float aS; attribute vec3 aC; uniform float uTime; uniform float uPix; varying vec3 vC; varying float vA;
-        void main(){ vec3 p=position; p.x=mod(p.x-uTime*.22+13.,26.)-13.; p.y+=sin(uTime*.4+position.x)*.35; p.z+=cos(uTime*.3+position.y)*.3;
+        void main(){ vec3 p=position; p.x=mod(p.x-uTime*.22+22.,44.)-22.; p.y+=sin(uTime*.4+position.x)*.35; p.z+=cos(uTime*.3+position.y)*.3;
           vec4 mv=modelViewMatrix*vec4(p,1.); gl_PointSize=clamp(aS*uPix*(12./max(.5,-mv.z)),0.,48.); vC=aC; vA=.4+.6*abs(sin(uTime*1.3+position.z*3.)); gl_Position=projectionMatrix*mv; }`,
       fragmentShader: `varying vec3 vC; varying float vA; void main(){ float d=length(gl_PointCoord-.5); float a=pow(smoothstep(.5,.0,d),1.6); gl_FragColor=vec4(vC*a*vA,a*vA); }` });
     scene.add(new T.Points(eg, emberMat));
+
+    // ---- galaxia espiral ao fundo, Via Láctea, asteroides, meteoros ----
+    const softPts = (geo, k, max) => new T.Points(geo, new T.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uPix: { value: renderer.getPixelRatio() } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+      vertexShader: `attribute float aS; attribute vec3 aC; uniform float uTime; uniform float uPix; varying vec3 vC; varying float vA;
+        void main(){ vC=aC; vA=.7+.3*sin(uTime*1.3+position.x*.7+position.z*.5); vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize=clamp(aS*uPix*(${k.toFixed(1)}/max(.5,-mv.z)),0.,${max.toFixed(1)}); gl_Position=projectionMatrix*mv; }`,
+      fragmentShader: `varying vec3 vC; varying float vA; void main(){ float d=length(gl_PointCoord-.5); float a=smoothstep(.5,.0,d); gl_FragColor=vec4(vC*a*vA,a*vA); }` }));
+    const GN = small ? 16000 : 30000, gp = new Float32Array(GN * 3), gs = new Float32Array(GN), gc = new Float32Array(GN * 3);
+    const cIn = new T.Color(1.15, .78, .45), cOut = new T.Color(.42, .55, 1.15), cPink = new T.Color(1.1, .45, .75), tmpC = new T.Color();
+    for (let i = 0; i < GN; i++) {
+      const R0 = 34, r = Math.pow(Math.random(), 1.7) * R0, br = (i % 4) / 4 * 6.283, spin = r * .23;
+      const off = () => Math.pow(Math.random(), 3) * (Math.random() < .5 ? 1 : -1) * (2 + r * .3);
+      gp.set([Math.cos(br + spin) * r + off(), off() * .25, Math.sin(br + spin) * r + off()], i * 3);
+      tmpC.copy(cIn).lerp(Math.random() < .18 ? cPink : cOut, Math.min(1, r / R0 * 1.3)); gc.set([tmpC.r, tmpC.g, tmpC.b], i * 3);
+      gs[i] = Math.random() ** 2 * 2.4 + .6;
+    }
+    const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.BufferAttribute(gp, 3)); gg.setAttribute('aS', new T.BufferAttribute(gs, 1)); gg.setAttribute('aC', new T.BufferAttribute(gc, 3));
+    const galaxy = softPts(gg, 110, 8); const galG = new T.Group(); galG.add(galaxy); galG.position.set(-38, 24, -115); galG.rotation.set(1.1, .2, .4); scene.add(galG);
+    const galB = new T.Group(); galB.add(new T.Points(gg, galaxy.material)); galB.position.set(70, 18, 95); galB.rotation.set(-.7, 0, -.5); galB.scale.setScalar(.75); scene.add(galB);
+    const gcv = document.createElement('canvas'); gcv.width = gcv.height = 256; const gx2 = gcv.getContext('2d'); const grd = gx2.createRadialGradient(128, 128, 0, 128, 128, 128);
+    grd.addColorStop(0, 'rgba(255,230,190,.95)'); grd.addColorStop(.25, 'rgba(255,180,120,.35)'); grd.addColorStop(1, 'rgba(255,160,100,0)'); gx2.fillStyle = grd; gx2.fillRect(0, 0, 256, 256);
+    const core = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(gcv), transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); core.scale.set(30, 30, 1); galG.add(core); const coreB = core.clone(); galB.add(coreB);
+    // Via Láctea: faixa densa de estrelas atravessando o céu
+    const MW = small ? 7000 : 12000, mp = new Float32Array(MW * 3), ms = new Float32Array(MW), mc = new Float32Array(MW * 3);
+    const ax = new T.Vector3(.35, 1, .2).normalize(), u1 = new T.Vector3(1, 0, 0).cross(ax).normalize(), u2 = ax.clone().cross(u1);
+    for (let i = 0; i < MW; i++) {
+      const a = Math.random() * 6.283, lat = (Math.random() + Math.random() + Math.random() - 1.5) * .22, R1 = 170;
+      const v = u1.clone().multiplyScalar(Math.cos(a)).add(u2.clone().multiplyScalar(Math.sin(a))).multiplyScalar(Math.cos(lat)).add(ax.clone().multiplyScalar(Math.sin(lat))).multiplyScalar(R1);
+      mp.set([v.x, v.y, v.z], i * 3); ms[i] = Math.random() ** 3 * 2 + .5; const w = Math.random();
+      mc.set(w < .3 ? [1, .8, .6] : w < .55 ? [.6, .7, 1] : w < .65 ? [1, .55, .8] : [.95, .95, 1], i * 3);
+    }
+    const mg = new T.BufferGeometry(); mg.setAttribute('position', new T.BufferAttribute(mp, 3)); mg.setAttribute('aS', new T.BufferAttribute(ms, 1)); mg.setAttribute('aC', new T.BufferAttribute(mc, 3));
+    stars.add(new T.Points(mg, starMat));
+    // asteroides: rochas irregulares (formato fixo por ruído, sem rachaduras)
+    const rockGeo = seed => { const g2 = new T.IcosahedronGeometry(1, 2), p2 = g2.attributes.position, v = new T.Vector3();
+      for (let i = 0; i < p2.count; i++) { v.fromBufferAttribute(p2, i); const k = 1 + .28 * Math.sin(v.x * 4.1 + seed) * Math.cos(v.y * 3.3 - seed) + .16 * Math.sin(v.z * 7 + seed * 2); v.multiplyScalar(k); p2.setXYZ(i, v.x, v.y * .8, v.z); }
+      g2.computeVertexNormals(); return g2; };
+    const rocks = [rockGeo(1), rockGeo(2.7), rockGeo(4.1), rockGeo(6.3)];
+    const rockM = new T.MeshStandardMaterial({ color: 0x3a322c, roughness: 1, metalness: 0, flatShading: true });
+    const belt = new T.Group(); sys.add(belt); const tumblers = [];
+    for (let i = 0; i < (small ? 70 : 120); i++) {
+      const a = Math.random() * 6.283, r = 6.1 + Math.random() * 2.6, m = new T.Mesh(rocks[i % 4], rockM);
+      m.position.set(Math.cos(a) * r, (Math.random() - .5) * .45, Math.sin(a) * r); m.scale.setScalar(.03 + Math.random() ** 2 * .14);
+      m.userData.spin = new T.Vector3(Math.random(), Math.random(), Math.random()).multiplyScalar(.8); belt.add(m); tumblers.push(m);
+    }
+    const drift = [];
+    for (let i = 0; i < (small ? 10 : 18); i++) {
+      const m = new T.Mesh(rocks[i % 4], rockM), a = Math.random() * 6.283, r = 14 + Math.random() * 18;
+      m.position.set(Math.cos(a) * r, (Math.random() - .4) * 14, Math.sin(a) * r - 10); m.scale.setScalar(.12 + Math.random() * .35);
+      m.userData.spin = new T.Vector3(Math.random(), Math.random(), Math.random()).multiplyScalar(.35); m.userData.v = new T.Vector3((Math.random() - .5) * .25, (Math.random() - .5) * .08, (Math.random() - .5) * .25);
+      scene.add(m); drift.push(m); tumblers.push(m);
+    }
+    // meteoros com rastro brilhante
+    const MN = 5, TL = 30, mtp = new Float32Array(MN * TL * 3), mta = new Float32Array(MN * TL), mts = new Float32Array(MN * TL), mtc = new Float32Array(MN * TL * 3);
+    for (let i = 0; i < MN * TL; i++) { const j = i % TL; mts[i] = j === 0 ? 7 : 4.2 * (1 - j / TL) + .6; mtc.set(j < 2 ? [1.4, 1.3, 1.2] : [1.2, .75 - j * .012, .4], i * 3); }
+    const mtg = new T.BufferGeometry(); mtg.setAttribute('position', new T.BufferAttribute(mtp, 3)); mtg.setAttribute('aA', new T.BufferAttribute(mta, 1)); mtg.setAttribute('aS', new T.BufferAttribute(mts, 1)); mtg.setAttribute('aC', new T.BufferAttribute(mtc, 3));
+    mtg.boundingSphere = new T.Sphere(new T.Vector3(), 400);
+    const mtM = new T.ShaderMaterial({ uniforms: { uPix: { value: renderer.getPixelRatio() } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+      vertexShader: `attribute float aA; attribute float aS; attribute vec3 aC; uniform float uPix; varying vec3 vC; varying float vA;
+        void main(){ vC=aC; vA=aA; vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize=clamp(aS*uPix*(26./max(.5,-mv.z)),0.,36.); gl_Position=projectionMatrix*mv; }`,
+      fragmentShader: `varying vec3 vC; varying float vA; void main(){ float d=length(gl_PointCoord-.5); float a=smoothstep(.5,.0,d)*vA; gl_FragColor=vec4(vC*a,a); }` });
+    scene.add(new T.Points(mtg, mtM));
+    const meteors = Array.from({ length: MN }, (_, i) => ({ life: -1 - i * 1.3 - Math.random() * 2, dur: 0, p: new T.Vector3(), v: new T.Vector3(), hist: [] }));
+    function spawnMeteor(m) {
+      const a = Math.random() * 6.283; m.p.set(Math.cos(a) * 42, 10 + Math.random() * 18, Math.sin(a) * 42 - 6);
+      const tgt = new T.Vector3((Math.random() - .5) * 26, (Math.random() - .5) * 8, (Math.random() - .5) * 26);
+      m.v.copy(tgt).sub(m.p).normalize().multiplyScalar(24 + Math.random() * 16); m.life = 0; m.dur = 1.8 + Math.random() * 1.2; m.hist.length = 0;
+    }
+    function updateSpace(t, dt) {
+      galaxy.material.uniforms.uTime.value = t; galG.rotation.y = .2 + t * .012; galB.rotation.y = -t * .01;
+      belt.rotation.y = -t * .025;
+      tumblers.forEach(m => { const s2 = m.userData.spin; m.rotation.x += s2.x * dt; m.rotation.y += s2.y * dt; m.rotation.z += s2.z * dt; if (m.userData.v) m.position.addScaledVector(m.userData.v, dt); });
+      meteors.forEach((m, i) => {
+        const base = i * TL;
+        if (m.life < 0) { m.life += dt; for (let j = 0; j < TL; j++) mta[base + j] = 0; if (m.life >= 0) spawnMeteor(m); return; }
+        m.life += dt; m.p.addScaledVector(m.v, dt); m.hist.unshift(m.p.clone()); if (m.hist.length > TL) m.hist.pop();
+        const fade = Math.min(1, m.life * 4) * Math.min(1, (m.dur - m.life) * 3);
+        for (let j = 0; j < TL; j++) { const h = m.hist[Math.min(j, m.hist.length - 1)]; mtp.set([h.x, h.y, h.z], (base + j) * 3); mta[base + j] = j < m.hist.length ? Math.max(0, fade * (1 - j / TL)) : 0; }
+        if (m.life > m.dur) m.life = -(1.2 + Math.random() * 3.5);
+      });
+      mtg.attributes.position.needsUpdate = true; mtg.attributes.aA.needsUpdate = true;
+    }
+
 
 
     // ---- casal de costas, bicicleta com flores e mar espelhado ----
@@ -2050,9 +2132,9 @@ const Music = (() => {
     refl.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .16; o.material.depthWrite = false; } });
     // mar espelhado com brilho do planeta em faixas
     const water = new T.Mesh(new T.PlaneGeometry(60, 40, 1, 1), new T.ShaderMaterial({ transparent: true, depthWrite: false,
-      uniforms: { uTime: { value: 0 }, uX: { value: 1.5 } },
+      uniforms: { uTime: { value: 0 }, uX: { value: 1.5 }, uFade: { value: 1 } },
       vertexShader: `varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-      fragmentShader: `uniform float uTime; uniform float uX; varying vec3 vW;
+      fragmentShader: `uniform float uTime; uniform float uX; uniform float uFade; varying vec3 vW;
         float h(float n){ return fract(sin(n)*43758.5453); }
         void main(){ float z=vW.z; float x=vW.x;
           float lines=pow(.5+.5*sin(z*7.+uTime*1.2+sin(x*1.1+uTime*.5)*1.4),30.);
@@ -2060,7 +2142,7 @@ const Music = (() => {
           vec3 base=mix(vec3(.02,.025,.05),vec3(.035,.04,.08),smoothstep(-20.,8.,z));
           vec3 glow=vec3(1.,.72,.42)*(lines*.22+.05)*beam;
           float a=mix(.0,.9,smoothstep(-26.,-12.,z));
-          gl_FragColor=vec4(base+glow,a); }` }));
+          gl_FragColor=vec4(base+glow,a*uFade); }` }));
     water.rotation.x = -Math.PI / 2; water.position.set(0, G - .001, -8); scene.add(water);
     // luz de contorno vinda do planeta e uma luz quente perto do casal
     const rim = new T.DirectionalLight(0xffd7a0, 3.2); rim.position.set(1.5, 2.5, -4); rim.target.position.set(0, G, 6.5); scene.add(rim, rim.target);
@@ -2103,7 +2185,7 @@ const Music = (() => {
     }
     const ro = new ResizeObserver(resize); ro.observe(scene3); ro.observe(L6);
     const clock = new T.Clock();
-    return { T, renderer, scene, cam, composer, planet, atmo, sun, cp, water, hearts, burstHearts, oneHeart, fg, disk, stars, nebs, starMat, ringMat, emberMat, sys, clock, resize, portrait: true };
+    return { T, renderer, scene, cam, composer, planet, atmo, sun, cp, water, hearts, burstHearts, oneHeart, fg, updateSpace, disk, stars, nebs, starMat, ringMat, emberMat, sys, clock, resize, portrait: true };
   }
 
 
@@ -2170,6 +2252,7 @@ const Music = (() => {
       app.cam.position.set(base[0] + (orb[0] - base[0]) * ke, base[1] + (orb[1] - base[1]) * ke, base[2] + (orb[2] - base[2]) * ke);
       app.cam.lookAt(tx + (cx - tx) * ke, ty + (cy - ty) * ke, 0);
       if (app.W) { const offY = ((app.HH - app.H) / 2) * ke; app.cam.setViewOffset(app.W, app.HH, 0, offY, app.W, app.H); }
+      app.water.material.uniforms.uFade.value = 1 - ke; app.fg.visible = ke < .9; app.updateSpace(t, dt);
       app.water.material.uniforms.uX.value = cx;
       app.sys.position.set(cx, cy, 0);
       app.cam.updateMatrixWorld(); app.atmo.material.uniforms.uL.value.copy(app.sun.position).normalize().transformDirection(app.cam.matrixWorldInverse);
