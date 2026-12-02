@@ -536,6 +536,14 @@ html.layer-open, html.layer-open body { overflow: hidden; }
 @keyframes sheen { from { background-position: 100% 0; } to { background-position: -150% 0; } }
 #l6-burst { position: fixed; inset: 0; pointer-events: none; z-index: 5; width: 100%; height: 100%; }
 
+/* enquanto o 3D carrega: nada de desenho, só um aviso discreto */
+.l6-scene:not(.gl):not(.fb) .l6-planet, .l6-scene:not(.gl):not(.fb) .l6-couple, .l6-scene:not(.gl):not(.fb) .l6-shore { opacity: 0; }
+.l6-load { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 14px;
+  font: 600 13px "Manrope", sans-serif; color: rgba(243,234,223,.75); pointer-events: none; transition: opacity .6s; }
+.l6-load span { width: 46px; height: 46px; border-radius: 50%; border: 2px solid rgba(232,200,154,.18); border-top-color: #e8c89a; animation: spin 1s linear infinite; box-shadow: 0 0 24px -6px rgba(232,200,154,.6); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.l6-scene.gl .l6-load, .l6-scene.fb .l6-load { opacity: 0; }
+
 /* Parte 6: HUD holográfico */
 .l6-scene.gl .l6-shore { display: none; }
 .layer6.gl .l6-band { position: relative; }
@@ -1211,6 +1219,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; }
     </div></header>
 
     <section class="l6-hero"><div class="l6-scene">
+      <div class="l6-load" aria-live="polite"><span></span>Preparando o universo…</div>
       <span class="l6-hint">Arraste para girar · toque no casal</span>
       <svg class="l6-planet" viewBox="0 0 1000 760" aria-hidden="true">
       <defs>
@@ -1792,13 +1801,20 @@ const Music = (() => {
     'examples/js/postprocessing/EffectComposer.js', 'examples/js/postprocessing/RenderPass.js', 'examples/js/postprocessing/ShaderPass.js', 'examples/js/postprocessing/UnrealBloomPass.js'];
   let state = 'idle', app = null, raf = 0, visible = true;
   const load = src => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); });
+  // as bibliotecas 3D começam a baixar já na parte 5, para a parte 6 abrir pronta
+  let libsP = null;
+  const libs = () => libsP || (libsP = (async () => { for (const f of LIBS) { if (f.startsWith('build') && window.THREE) continue; await load(BASE + f); } })().catch(e => { libsP = null; throw e; }));
+  const L5w = document.getElementById('layer5');
+  new MutationObserver(() => { if (!L5w.hidden) libs().catch(() => {}); }).observe(L5w, { attributes: true, attributeFilter: ['hidden'] });
+  // se o 3D demorar demais, mostra o desenho como plano B
+  new MutationObserver(() => { if (!L6.hidden && state !== 'ready') setTimeout(() => { if (state !== 'ready') scene3.classList.add('fb'); }, 12000); }).observe(L6, { attributes: true, attributeFilter: ['hidden'] });
   async function boot() {
     if (state !== 'idle') return; state = 'loading';
     try {
       const t = document.createElement('canvas'); if (!(t.getContext('webgl2') || t.getContext('webgl'))) throw 0;
-      for (const f of LIBS) { if (f.startsWith('build') && window.THREE) continue; await load(BASE + f); }
+      await libs();
       app = build(); state = 'ready'; scene3.classList.add('gl'); L6.classList.add('gl'); loop();
-    } catch (e) { state = 'failed'; }
+    } catch (e) { state = 'failed'; scene3.classList.add('fb'); }
   }
 
   // ruído suave e periódico em x, para a textura do planeta dar a volta sem emenda
@@ -1991,7 +2007,6 @@ const Music = (() => {
     // reflexo na água: cópia espelhada, translúcida
     const refl = cp.g.clone(true); refl.scale.y = -1; refl.position.y = 2 * G;
     refl.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .16; o.material.depthWrite = false; } });
-    fg.add(refl);
     // mar espelhado com brilho do planeta em faixas
     const water = new T.Mesh(new T.PlaneGeometry(60, 40, 1, 1), new T.ShaderMaterial({ transparent: true, depthWrite: false,
       uniforms: { uTime: { value: 0 }, uX: { value: 1.5 } },
