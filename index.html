@@ -502,8 +502,9 @@ html.layer-open, html.layer-open body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .l6-glint, .l6-bar i, .l6-shim, .l6-bands, .l6-moon, .l6-chip i { animation: none; } .layer6 { scroll-behavior: auto; } }
 
 /* Parte 6: planeta em 3D (WebGL) */
-.l6-scene #planet3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.4s ease; }
-.l6-scene.gl #planet3d { opacity: 1; }
+.layer6 #planet3d { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; opacity: 0; transition: opacity 1.4s ease; pointer-events: none; }
+.layer6.gl #planet3d { opacity: 1; }
+.layer6.gl #cosmos { opacity: 0; transition: opacity 1.4s ease; }
 .l6-scene.gl .l6-planet { opacity: 0; transition: opacity 1s ease; }
 .l6-scene .l6-shore { z-index: 1; } .l6-scene .l6-couple { z-index: 2; }
 
@@ -512,8 +513,8 @@ html.layer-open, html.layer-open body { overflow: hidden; }
 .l6-scene.gl .l6-shore { height: 16%; background: linear-gradient(180deg, rgba(7,8,15,0), #07080f 92%); }
 .l6-scene.gl .l6-shore::before { display: none; }
 .l6-scene .l6-shore, .l6-scene .l6-glint { pointer-events: none; }
-.l6-scene.gl #planet3d { cursor: grab; touch-action: pan-y; }
-.l6-scene.gl #planet3d:active { cursor: grabbing; }
+.l6-scene.gl { cursor: grab; touch-action: pan-y; }
+.l6-scene.gl:active { cursor: grabbing; }
 .l6-hint { position: absolute; z-index: 3; right: max(14px, env(safe-area-inset-right, 0px)); bottom: 14px; font-size: 12.5px; color: rgba(243,234,223,.75);
   background: rgba(7,8,15,.45); border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 6px 12px; backdrop-filter: blur(6px); pointer-events: none;
   opacity: 0; transition: opacity .8s; }
@@ -534,6 +535,35 @@ html.layer-open, html.layer-open body { overflow: hidden; }
   -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 6s linear infinite; }
 @keyframes sheen { from { background-position: 100% 0; } to { background-position: -150% 0; } }
 #l6-burst { position: fixed; inset: 0; pointer-events: none; z-index: 5; width: 100%; height: 100%; }
+
+/* Parte 6: HUD holográfico */
+.l6-scene.gl .l6-shore { display: none; }
+.layer6.gl .l6-band { position: relative; }
+.layer6.gl .l6-feat, .layer6.gl .l6-road li, .layer6.gl .l6-chapter, .layer6.gl .l6-stats, .layer6.gl .l6-res {
+  background: linear-gradient(115deg, transparent 38%, rgba(232,200,154,.10) 50%, transparent 62%) , rgba(9,11,24,.58);
+  background-size: 260% 100%, auto; animation: holo 7s linear infinite; backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  border: 1px solid rgba(232,200,154,.22); box-shadow: inset 0 0 0 1px rgba(255,255,255,.03), 0 0 40px -18px rgba(120,170,255,.35); }
+.layer6.gl .l6-res { padding: clamp(22px, 5vw, 40px); border-radius: 24px; }
+@keyframes holo { from { background-position: 130% 0, 0 0; } to { background-position: -130% 0, 0 0; } }
+.layer6 .l6-feat::before, .layer6 .l6-road li::before, .layer6 .l6-chapter::before, .layer6 .l6-stats::before, .layer6 .l6-res::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(#e8c89a, #e8c89a) top left / 16px 2px, linear-gradient(#e8c89a, #e8c89a) top left / 2px 16px,
+    linear-gradient(#e8c89a, #e8c89a) top right / 16px 2px, linear-gradient(#e8c89a, #e8c89a) top right / 2px 16px,
+    linear-gradient(#e79aab, #e79aab) bottom left / 16px 2px, linear-gradient(#e79aab, #e79aab) bottom left / 2px 16px,
+    linear-gradient(#e79aab, #e79aab) bottom right / 16px 2px, linear-gradient(#e79aab, #e79aab) bottom right / 2px 16px;
+  background-repeat: no-repeat; opacity: .9; }
+.l6-tag { display: flex; align-items: center; gap: 8px; font: 600 12px/1 "Unbounded", sans-serif; color: #8fb6ff; margin-bottom: 10px; }
+.l6-tag::before { content: ""; width: 22px; height: 1px; background: currentColor; box-shadow: 0 0 8px currentColor; }
+.l6-hud { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.l6-hud span { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: #cfe0ff; border: 1px solid rgba(143,182,255,.35); background: rgba(20,30,60,.45);
+  border-radius: 8px; padding: 6px 10px; backdrop-filter: blur(6px); }
+.l6-hud i { width: 7px; height: 7px; border-radius: 50%; background: #7dffb2; box-shadow: 0 0 10px #7dffb2; animation: blink 1.6s infinite; }
+.l6-hud b { color: #fff; font-weight: 700; }
+.layer6::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2; opacity: .35;
+  background: repeating-linear-gradient(180deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px); mix-blend-mode: overlay; }
+.l6-h.dec { font-variant-ligatures: none; }
+.l6-glow { position: fixed; z-index: 0; width: 520px; height: 520px; left: 0; top: 0; pointer-events: none; border-radius: 50%; transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(143,182,255,.10), transparent 60%); mix-blend-mode: screen; transition: opacity .4s; }
 
 footer { text-align: center; color: var(--muted); font-size: 13px; }
 
@@ -1171,7 +1201,9 @@ footer { text-align: center; color: var(--muted); font-size: 13px; }
 
 <section class="layer6" id="layer6" hidden aria-label="Parte 6: Nós, uma história em capítulos">
   <canvas id="cosmos" aria-hidden="true"></canvas>
+  <canvas id="planet3d" aria-hidden="true"></canvas>
   <canvas id="l6-burst" aria-hidden="true"></canvas>
+  <div class="l6-glow" id="l6-glow" aria-hidden="true"></div>
   <div class="l6">
     <header class="l6-nav"><div class="l6-wrap">
       <span class="l6-logo"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="7" fill="#e8c89a"/><ellipse cx="13" cy="13" rx="12" ry="4" fill="none" stroke="#e79aab" stroke-width="1.6" transform="rotate(-18 13 13)"/></svg>NÓS</span>
@@ -1179,7 +1211,6 @@ footer { text-align: center; color: var(--muted); font-size: 13px; }
     </div></header>
 
     <section class="l6-hero"><div class="l6-scene">
-      <canvas id="planet3d" aria-hidden="true"></canvas>
       <span class="l6-hint">Arraste para girar · toque no casal</span>
       <svg class="l6-planet" viewBox="0 0 1000 760" aria-hidden="true">
       <defs>
@@ -1259,6 +1290,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; }
         <p class="l6-sub">Uma história em capítulos.</p>
         <p class="l6-lead">Começou em 4 de junho de 2026 e ainda está sendo escrita. O primeiro capítulo já está disponível. Os próximos, só quem estiver do meu lado vai descobrir.</p>
         <div class="l6-ctas"><a class="l6-btn main" href="#l6-cap1">Ler o capítulo 1</a><a class="l6-btn" href="#l6-lista">Reservar o próximo</a></div>
+        <div class="l6-hud" aria-label="Telemetria"><span><i></i>Sinal <b>100%</b></span><span>Distância entre nós <b>0 km</b></span><span>Órbita <b>estável</b></span></div>
       </div></div>
     </section>
 
@@ -1272,7 +1304,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; }
     </div></section>
 
     <section class="l6-band"><div class="l6-wrap">
-      <h3 class="l6-h">Especificações</h3>
+      <div class="l6-tag">Módulo 01 · Sistema</div><h3 class="l6-h">Especificações</h3>
       <p class="l6-p">Projetado para durar. Testado em pôr do sol na roça, sessões de filme com delivery e conversas que parecem sempre a primeira.</p>
       <div class="l6-feats">
         <article class="l6-feat"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="7" fill="#e8c89a"/><g stroke="#e8c89a" stroke-width="2" stroke-linecap="round"><path d="M17 3v4M17 27v4M3 17h4M27 17h4M7 7l3 3M24 24l3 3M27 7l-3 3M10 24l-3 3"/></g></svg><h3>Atualização diária</h3><p>Todo dia sai uma versão nova de nós, com mais carinho e menos bugs.</p></article>
@@ -1283,7 +1315,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; }
     </div></section>
 
     <section class="l6-band"><div class="l6-wrap">
-      <h3 class="l6-h">Calendário de lançamentos</h3>
+      <div class="l6-tag">Módulo 02 · Missão</div><h3 class="l6-h">Calendário de lançamentos</h3>
       <p class="l6-p">Cada capítulo chega na hora certa. Alguns ainda estão sendo escritos.</p>
       <ol class="l6-road">
         <li class="on"><span class="n">1</span><div><div class="t">O começo</div><div class="d">Lançado em 04.06.2026</div></div><span class="tag">Disponível</span></li>
@@ -1306,7 +1338,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; }
 
     <section class="l6-band" id="l6-lista"><div class="l6-wrap">
       <div class="l6-res" id="l6-res">
-        <h3 class="l6-h">Lista de espera do capítulo 2</h3>
+        <div class="l6-tag" style="justify-content:center">Módulo 03 · Acesso</div><h3 class="l6-h">Lista de espera do capítulo 2</h3>
         <div class="seat">1 vaga</div>
         <p class="l6-p" style="margin:0">Exclusiva, intransferível e reservada para uma pessoa só: você.</p>
         <button class="l6-btn main" type="button" id="l6-reserve">Garantir minha vaga</button>
@@ -1765,7 +1797,7 @@ const Music = (() => {
     try {
       const t = document.createElement('canvas'); if (!(t.getContext('webgl2') || t.getContext('webgl'))) throw 0;
       for (const f of LIBS) { if (f.startsWith('build') && window.THREE) continue; await load(BASE + f); }
-      app = build(); state = 'ready'; scene3.classList.add('gl'); loop();
+      app = build(); state = 'ready'; scene3.classList.add('gl'); L6.classList.add('gl'); loop();
     } catch (e) { state = 'failed'; }
   }
 
@@ -1916,7 +1948,7 @@ const Music = (() => {
     const lathe = pts => new T.LatheGeometry(pts.map(([r, y]) => new T.Vector2(r, y)), 40);
     // ledge onde estão sentados
     const ledge = new T.Mesh(new T.BoxGeometry(40, .12, .7), new T.MeshLambertMaterial({ color: 0x07080d })); ledge.position.set(-.5, G + .06, 6.6); fg.add(ledge);
-    const edge = new T.Mesh(new T.BoxGeometry(40, .015, .02), new T.MeshBasicMaterial({ color: 0xffe2b0, toneMapped: false })); edge.position.set(-.5, G + .12, 6.95); fg.add(edge);
+    const edge = new T.Mesh(new T.BoxGeometry(40, .015, .02), new T.MeshBasicMaterial({ color: 0x8a7458, toneMapped: false })); edge.position.set(-.5, G + .12, 6.95); fg.add(edge);
 
     function buildCouple() {
       const g = new T.Group();
@@ -1958,7 +1990,7 @@ const Music = (() => {
     const cp = buildCouple(); fg.add(cp.g);
     // reflexo na água: cópia espelhada, translúcida
     const refl = cp.g.clone(true); refl.scale.y = -1; refl.position.y = 2 * G;
-    refl.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .28; o.material.depthWrite = false; } });
+    refl.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .16; o.material.depthWrite = false; } });
     fg.add(refl);
     // mar espelhado com brilho do planeta em faixas
     const water = new T.Mesh(new T.PlaneGeometry(60, 40, 1, 1), new T.ShaderMaterial({ transparent: true, depthWrite: false,
@@ -2002,13 +2034,14 @@ const Music = (() => {
     const bloom = new T.UnrealBloomPass(new T.Vector2(256, 256), .6, .5, .8); composer.addPass(bloom);
 
     function resize() {
-      const w = scene3.clientWidth, h = scene3.clientHeight; if (!w || !h) return;
-      renderer.setSize(w, h, false); composer.setSize(w, h); bloom.setSize(w, h); cam.aspect = w / h;
-      const portrait = w / h < 1.1;
+      const w = L6.clientWidth, h = L6.clientHeight, hh = scene3.clientHeight + scene3.getBoundingClientRect().top - L6.getBoundingClientRect().top + L6.scrollTop; if (!w || !h || !hh) return;
+      renderer.setSize(w, h, false); composer.setSize(w, h); bloom.setSize(w, h); cam.aspect = w / hh;
+      app && (app.W = w, app.H = h, app.HH = hh);
+      const portrait = w / hh < 1.1;
       cam.fov = portrait ? 46 : 40; cam.updateProjectionMatrix();
       app && (app.portrait = portrait);
     }
-    const ro = new ResizeObserver(resize); ro.observe(scene3);
+    const ro = new ResizeObserver(resize); ro.observe(scene3); ro.observe(L6);
     const clock = new T.Clock();
     return { T, renderer, scene, cam, composer, planet, atmo, sun, cp, water, hearts, burstHearts, fg, disk, stars, nebs, starMat, ringMat, emberMat, sys, clock, resize, portrait: true };
   }
@@ -2016,7 +2049,7 @@ const Music = (() => {
 
   // interação: arrastar gira a câmera em volta, tocar no casal solta corações, tocar no planeta acelera os anéis
   let yaw = 0, pitch = 0, tYaw = 0, tPitch = 0, drag = null, boost = 0, px = 0, py = 0;
-  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: tYaw, pitch: tPitch, moved: false }; scene3.classList.add('touched'); });
+  scene3.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: tYaw, pitch: tPitch, moved: false }; scene3.classList.add('touched'); });
   addEventListener('pointermove', e => {
     const r = cv.getBoundingClientRect(); if (r.width > 0 && r.height > 0) { px = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - .5) * 2)); py = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - .5) * 2)); }
     if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
@@ -2061,8 +2094,16 @@ const Music = (() => {
       const P = app.portrait, cx = P ? 1.1 : 2.6, cy = P ? 1.25 : .55, dist = P ? 14 : 11;
       const tx = cx * .05 - .35, ty = P ? cy * .25 - .2 : -.95, tz = 2.5, rad = dist - tz;
       const ay = yaw + Math.sin(t * .07) * .03, ap = pitch;
-      app.cam.position.set(tx + Math.sin(ay) * rad + (cx - 1.4), (P ? cy + .9 : .75) + Math.sin(t * .05) * .2 + ap * 3, tz + Math.cos(ay) * rad);
-      app.cam.lookAt(tx, ty, 0);
+      // voo da câmera conforme ela rola a página: do casal para uma órbita em volta do planeta e por cima dos anéis
+      const sc = L6.scrollTop, maxS = Math.max(1, L6.scrollHeight - L6.clientHeight);
+      app.sp = (app.sp || 0) + (sc / maxS - (app.sp || 0)) * .06; const sp = app.sp;
+      const k = Math.min(1, Math.max(0, (sc / (app.HH || 500)) * 1.1)); const ke = k * k * (3 - 2 * k);
+      const base = [tx + Math.sin(ay) * rad + (cx - 1.4), (P ? cy + .9 : .75) + Math.sin(t * .05) * .2 + ap * 3, tz + Math.cos(ay) * rad];
+      const oa = ay + .35 + sp * 2.6, oR = (P ? 13 : 11) - 3.5 * Math.sin(sp * Math.PI), oh = 1.2 + 4 * Math.sin(Math.min(1, sp * 1.3) * Math.PI * .85) + ap * 3;
+      const orb = [cx + Math.sin(oa) * oR, cy + oh, Math.cos(oa) * oR];
+      app.cam.position.set(base[0] + (orb[0] - base[0]) * ke, base[1] + (orb[1] - base[1]) * ke, base[2] + (orb[2] - base[2]) * ke);
+      app.cam.lookAt(tx + (cx - tx) * ke, ty + (cy - ty) * ke, 0);
+      if (app.W) { const offY = ((app.HH - app.H) / 2) * ke; app.cam.setViewOffset(app.W, app.HH, 0, offY, app.W, app.H); }
       app.water.material.uniforms.uX.value = cx;
       app.sys.position.set(cx, cy, 0);
       app.cam.updateMatrixWorld(); app.atmo.material.uniforms.uL.value.copy(app.sun.position).normalize().transformDirection(app.cam.matrixWorldInverse);
@@ -2071,7 +2112,6 @@ const Music = (() => {
     app.resize(); step();
   }
 
-  new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { root: L6 }).observe(scene3);
   new MutationObserver(() => { if (!L6.hidden) { if (state === 'idle') boot(); else if (state === 'ready') loop(); } else cancelAnimationFrame(raf); })
     .observe(L6, { attributes: true, attributeFilter: ['hidden'] });
 })();
@@ -2113,6 +2153,24 @@ const Music = (() => {
     if (parts.length) requestAnimationFrame(step); else { running = false; bx.clearRect(0, 0, bc.width, bc.height); }
   }
   document.getElementById('l6-reserve').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2); });
+})();
+
+/* Parte 6: títulos que decodificam, luz que segue o ponteiro */
+(() => {
+  const L6 = document.getElementById('layer6'), glow = document.getElementById('l6-glow');
+  const CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+<>';
+  const heads = L6.querySelectorAll('.l6-h, .l6-sub');
+  heads.forEach(h => { h.dataset.txt = h.textContent; h.setAttribute('aria-label', h.textContent); });
+  function decode(h) {
+    const txt = h.dataset.txt, t0 = performance.now(), dur = 900; h.classList.add('dec');
+    const step = n => { const k = Math.min(1, (n - t0) / dur), done = Math.floor(txt.length * k);
+      h.textContent = txt.split('').map((c, i) => i < done || c === ' ' ? c : CH[Math.floor(Math.random() * CH.length)]).join('');
+      if (k < 1) requestAnimationFrame(step); else { h.textContent = txt; h.classList.remove('dec'); } };
+    requestAnimationFrame(step);
+  }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { decode(e.target); io.unobserve(e.target); } }), { root: L6, threshold: .6 });
+  new MutationObserver(() => { if (!L6.hidden) heads.forEach(h => io.observe(h)); }).observe(L6, { attributes: true, attributeFilter: ['hidden'] });
+  L6.addEventListener('pointermove', e => { glow.style.left = e.clientX + 'px'; glow.style.top = e.clientY + 'px'; });
 })();
 </script>
 </body>
