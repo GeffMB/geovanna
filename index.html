@@ -17,6 +17,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,500;1,400;1,500&family=Caveat:wght@500;700&family=Karla:wght@400;500;600&display=swap">
 <style>
 /* Layout: uma coluna estreita como uma carta — nome, contador, baralho de motivos, bilhete final */
@@ -399,6 +400,106 @@ html.layer-open, html.layer-open body { overflow: hidden; }
 .pop-in { animation: popin .45s cubic-bezier(.2,.8,.3,1.15); }
 @keyframes popin { from { transform: translateY(10px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (max-width: 380px) { .gift { font-size: 12.5px; } .gift svg { width: 46px; height: 46px; } }
+
+/* Parte 6: lançamento "Nós" (página de vendas futurista, sempre noturna)
+   VOICE: lançamento de produto, brincalhão e misterioso
+   IDEA: a nossa história vendida como um produto de edição única, em capítulos
+   PICTURE: planeta com anéis sobre um mar espelhado, casal em silhueta desfocada
+   COLOUR: espaço #07080f, poeira dourada #e8c89a, rosa do site #e79aab
+   TYPE: Unbounded (títulos) + Manrope (texto) */
+.layer6 { --sp: #07080f; --sp2: #0e1020; --st: #f3eadf; --mu: #a9a3b8; --au: #e8c89a; --ro: #e79aab; --ln: rgba(255,255,255,.12); --gl: rgba(255,255,255,.045);
+  position: fixed; inset: 0; z-index: 72; background: var(--sp); color: var(--st); overflow-y: auto; overflow-x: hidden; color-scheme: dark;
+  font: 16px/1.6 "Manrope", "Segoe UI", system-ui, sans-serif; opacity: 0; transition: opacity .8s ease; scroll-behavior: smooth; }
+.layer6.show { opacity: 1; }
+.layer6 #cosmos { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.l6 { position: relative; z-index: 1; }
+.l6-wrap { max-width: 1120px; margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+.l6-nav { position: sticky; top: 0; z-index: 3; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); background: rgba(7,8,15,.55); border-bottom: 1px solid var(--ln); }
+.l6-nav .l6-wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: calc(12px + env(safe-area-inset-top, 0px)) 12px; }
+.l6-logo { display: flex; align-items: center; gap: 8px; font: 800 18px "Unbounded", sans-serif; letter-spacing: .04em; }
+.l6-logo svg { width: 26px; height: 26px; }
+.l6-chip { font-size: 12.5px; font-weight: 700; color: var(--sp); background: var(--au); border-radius: 999px; padding: 5px 12px; white-space: nowrap; }
+.l6-chip i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--sp); margin-right: 6px; vertical-align: 1px; animation: blink 1.4s infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+
+.l6-hero { position: relative; }
+.l6-scene { position: relative; overflow: hidden; height: clamp(360px, 60vh, 700px); }
+@media (min-width: 820px) { .l6-scene { height: clamp(420px, 68vh, 760px); } }
+.l6-planet { position: absolute; top: -4%; right: -38%; width: min(132vw, 980px); height: auto; pointer-events: none; }
+@media (min-width: 820px) { .l6-planet { right: -14%; top: -10%; width: 86vw; } }
+.l6-shore { position: absolute; left: 0; right: 0; bottom: 0; height: 24%; background: linear-gradient(180deg, rgba(14,16,32,0) 0%, rgba(14,16,32,.75) 30%, #0b0c17 100%); }
+.l6-shore::before { content: ""; position: absolute; left: 0; right: 0; top: 30%; height: 1px; background: linear-gradient(90deg, transparent, rgba(232,200,154,.55), transparent); }
+.l6-glint { position: absolute; left: 50%; top: 30%; width: 70%; height: 70%; transform: translateX(-50%); background: repeating-linear-gradient(180deg, rgba(232,200,154,.16) 0 2px, transparent 2px 9px);
+  -webkit-mask-image: radial-gradient(ellipse 50% 60% at 50% 0%, #000, transparent 75%); mask-image: radial-gradient(ellipse 50% 60% at 50% 0%, #000, transparent 75%); animation: glint 6s ease-in-out infinite alternate; }
+@keyframes glint { to { transform: translateX(-46%); opacity: .6; } }
+.l6-couple { position: absolute; left: 3%; bottom: 13%; width: min(78vw, 420px); height: auto; filter: blur(1.3px) brightness(.9); }
+@media (min-width: 820px) { .l6-couple { left: 12%; } }
+.l6-couple.refl { bottom: auto; top: 87%; transform: scaleY(-1); opacity: .22; filter: blur(4px); }
+.l6-copy { position: relative; padding-block: 18px clamp(36px, 8vh, 72px); display: flex; flex-direction: column; gap: 16px; max-width: 640px; }
+.l6-kicker { color: var(--au); font-weight: 700; font-size: 14px; }
+.l6 h2 { margin: 0; font: 800 clamp(60px, 17vw, 128px)/.9 "Unbounded", sans-serif; letter-spacing: -.02em;
+  background: linear-gradient(100deg, #fff 20%, var(--au) 55%, var(--ro) 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.l6-sub { margin: 0; font: 600 clamp(20px, 5.4vw, 30px)/1.2 "Unbounded", sans-serif; }
+.l6-lead { margin: 0; color: #d8d1e2; font-size: 17px; max-width: 56ch; }
+.l6-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.l6-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px; border-radius: 999px; font: 700 15px "Manrope", sans-serif; cursor: pointer; text-decoration: none; border: 1px solid var(--ln); color: var(--st); background: var(--gl); }
+.l6-btn.main { background: linear-gradient(100deg, var(--au), var(--ro)); color: #1a1020; border: 0; box-shadow: 0 10px 40px -10px rgba(231,154,171,.7); }
+.l6-btn:focus-visible { outline: 2px solid var(--au); outline-offset: 3px; }
+
+.l6-band { padding-block: clamp(44px, 8vw, 88px); }
+.l6-h { margin: 0 0 8px; font: 600 clamp(26px, 6vw, 40px)/1.08 "Unbounded", sans-serif; text-wrap: balance; }
+.l6-p { margin: 0 0 26px; color: var(--mu); max-width: 60ch; }
+.l6-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--ln); border-radius: 20px; background: var(--gl); }
+.l6-stats div { padding: 18px 16px; border-left: 1px solid var(--ln); }
+.l6-stats div:first-child { border-left: 0; }
+.l6-stats b { display: block; font: 800 clamp(24px, 6vw, 34px)/1.1 "Unbounded", sans-serif; color: var(--au); font-variant-numeric: tabular-nums; }
+.l6-stats span { font-size: 13.5px; color: var(--mu); }
+@media (max-width: 640px) { .l6-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .l6-stats div:nth-child(3) { border-left: 0; } .l6-stats div:nth-child(n+3) { border-top: 1px solid var(--ln); } }
+
+.l6-feats { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.l6-feat { position: relative; overflow: hidden; border: 1px solid var(--ln); border-radius: 20px; padding: 22px 20px; background: linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,255,255,.015)); }
+.l6-feat svg { width: 34px; height: 34px; margin-bottom: 12px; }
+.l6-feat h3 { margin: 0 0 6px; font: 600 17px/1.25 "Unbounded", sans-serif; }
+.l6-feat p { margin: 0; color: var(--mu); font-size: 15px; }
+
+.l6-road { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.l6-road li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; border: 1px solid var(--ln); border-radius: 18px; padding: 16px; background: var(--gl); }
+.l6-road .n { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; font: 800 20px "Unbounded", sans-serif; background: rgba(255,255,255,.06); }
+.l6-road .t { font: 600 16px/1.3 "Unbounded", sans-serif; }
+.l6-road .d { font-size: 14px; color: var(--mu); }
+.l6-road .tag { font-size: 12.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; white-space: nowrap; border: 1px solid var(--ln); color: var(--mu); }
+.l6-road .on .n { background: linear-gradient(135deg, var(--au), var(--ro)); color: #1a1020; }
+.l6-road .on .tag { background: rgba(232,200,154,.14); color: var(--au); border-color: rgba(232,200,154,.4); }
+.l6-road .lock .t { filter: blur(5px); user-select: none; }
+.l6-road .final { border-color: rgba(231,154,171,.45); background: linear-gradient(120deg, rgba(231,154,171,.12), rgba(232,200,154,.06)); }
+.l6-road .final .n { background: none; border: 1px dashed var(--ro); color: var(--ro); }
+@media (max-width: 520px) { .l6-road li { grid-template-columns: 46px minmax(0, 1fr); } .l6-road .n { width: 46px; height: 46px; font-size: 17px; border-radius: 13px; } .l6-road .tag { grid-column: 2; justify-self: start; } }
+.l6-prog { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--mu); }
+.l6-bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+.l6-bar i { display: block; height: 100%; width: 14%; border-radius: 999px; background: linear-gradient(90deg, var(--au), var(--ro), var(--au)); background-size: 200% 100%; animation: flow 3s linear infinite; }
+@keyframes flow { to { background-position: -200% 0; } }
+
+.l6-chapter { border: 1px solid var(--ln); border-radius: 24px; padding: clamp(22px, 5vw, 40px); background: radial-gradient(120% 90% at 0% 0%, rgba(232,200,154,.12), transparent 60%), var(--gl); }
+.l6-chapter .meta { color: var(--au); font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+.l6-chapter p { margin: 0 0 14px; font-size: 17px; color: #e4dcea; max-width: 62ch; }
+.l6-chapter p:last-child { margin-bottom: 0; }
+.l6-chapter .sig { font-family: var(--hand, cursive); font-size: 30px; color: var(--ro); margin-top: 8px; }
+
+.l6-res { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.l6-res .seat { font: 800 clamp(48px, 14vw, 88px)/1 "Unbounded", sans-serif; color: var(--au); }
+.l6-res .ok { display: none; max-width: 40ch; border: 1px solid rgba(232,200,154,.45); background: rgba(232,200,154,.1); border-radius: 18px; padding: 16px 18px; }
+.l6-res.done .ok { display: block; animation: popin .5s cubic-bezier(.2,.8,.3,1.15); }
+.l6-res.done #l6-reserve { display: none; }
+.l6-foot { border-top: 1px solid var(--ln); padding-block: 26px calc(30px + env(safe-area-inset-bottom, 0px)); color: var(--mu); font-size: 13.5px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+.l6-foot button { font: 700 14px "Manrope", sans-serif; color: var(--st); background: var(--gl); border: 1px solid var(--ln); border-radius: 999px; min-height: 44px; padding: 0 18px; cursor: pointer; }
+.l6-ring { transform-box: fill-box; transform-origin: center; }
+.l6-shim { stroke-dasharray: 40 900; animation: shim 9s linear infinite; }
+@keyframes shim { to { stroke-dashoffset: -940; } }
+.l6-bands { animation: bands 40s linear infinite; }
+@keyframes bands { to { transform: translateX(-400px); } }
+.l6-moon { animation: orbit 26s linear infinite; transform-origin: 600px 380px; }
+@keyframes orbit { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .l6-glint, .l6-bar i, .l6-shim, .l6-bands, .l6-moon, .l6-chip i { animation: none; } .layer6 { scroll-behavior: auto; } }
 
 footer { text-align: center; color: var(--muted); font-size: 13px; }
 
@@ -1034,6 +1135,155 @@ footer { text-align: center; color: var(--muted); font-size: 13px; }
   <div class="bottom"><button type="button" id="close5">Voltar ao início</button></div>
 </section>
 
+<section class="layer6" id="layer6" hidden aria-label="Parte 6: Nós, uma história em capítulos">
+  <canvas id="cosmos" aria-hidden="true"></canvas>
+  <div class="l6">
+    <header class="l6-nav"><div class="l6-wrap">
+      <span class="l6-logo"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="7" fill="#e8c89a"/><ellipse cx="13" cy="13" rx="12" ry="4" fill="none" stroke="#e79aab" stroke-width="1.6" transform="rotate(-18 13 13)"/></svg>NÓS</span>
+      <span class="l6-chip"><i></i>Lançamento</span>
+    </div></header>
+
+    <section class="l6-hero"><div class="l6-scene">
+      <svg class="l6-planet" viewBox="0 0 1000 760" aria-hidden="true">
+      <defs>
+        <radialGradient id="l6-pl" cx="34%" cy="30%" r="75%"><stop offset="0" stop-color="#f7e7cb"/><stop offset=".5" stop-color="#cfa979"/><stop offset="1" stop-color="#5b4430"/></radialGradient>
+        <linearGradient id="l6-night" x1="0" y1="0" x2="1" y2="0"><stop offset=".35" stop-color="#05060c" stop-opacity="0"/><stop offset="1" stop-color="#05060c" stop-opacity=".9"/></linearGradient>
+        <clipPath id="l6-disc"><circle cx="600" cy="380" r="250"/></clipPath>
+        <clipPath id="l6-back"><rect x="0" y="0" width="1000" height="380"/></clipPath>
+        <clipPath id="l6-front"><rect x="0" y="380" width="1000" height="380"/></clipPath>
+        <radialGradient id="l6-halo" cx="600" cy="380" r="330" gradientUnits="userSpaceOnUse"><stop offset=".74" stop-color="#e8c89a" stop-opacity=".22"/><stop offset="1" stop-color="#e8c89a" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="600" cy="380" r="330" fill="url(#l6-halo)"/>
+      <g transform="rotate(-14 600 380)">
+        <g clip-path="url(#l6-back)" fill="none">
+          <ellipse cx="600" cy="380" rx="470" ry="96" stroke="rgba(232,210,176,.22)" stroke-width="30"/>
+          <ellipse cx="600" cy="380" rx="420" ry="84" stroke="rgba(232,210,176,.32)" stroke-width="22"/>
+          <ellipse cx="600" cy="380" rx="372" ry="73" stroke="rgba(232,210,176,.18)" stroke-width="14"/>
+        </g>
+      </g>
+      <circle cx="600" cy="380" r="250" fill="url(#l6-pl)"/>
+      <g clip-path="url(#l6-disc)" opacity=".55">
+        <g class="l6-bands" transform-origin="0 0">
+          <g transform="rotate(-14 600 380)">
+            <path d="M0 250 q100 -10 200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 V280 q-100 10 -200 0 t-200 0 t-200 0 t-200 0 t-200 0 t-200 0 t-200 0Z" fill="#f4dfbd"/>
+            <path d="M0 320 q100 12 200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 V352 q-100 -12 -200 0 t-200 0 t-200 0 t-200 0 t-200 0 t-200 0 t-200 0Z" fill="#a98157"/>
+            <path d="M0 400 q100 -8 200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 V440 q-100 8 -200 0 t-200 0 t-200 0 t-200 0 t-200 0 t-200 0 t-200 0Z" fill="#ecd2aa"/>
+            <path d="M0 480 q100 10 200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 V500 q-100 -10 -200 0 t-200 0 t-200 0 t-200 0 t-200 0 t-200 0 t-200 0Z" fill="#9a7550"/>
+            <path d="M0 200 q100 6 200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 V214 q-100 -6 -200 0 t-200 0 t-200 0 t-200 0 t-200 0 t-200 0 t-200 0Z" fill="#b99168"/>
+          </g>
+        </g>
+      </g>
+      <circle cx="600" cy="380" r="250" fill="url(#l6-night)"/>
+      <g transform="rotate(-14 600 380)">
+        <g clip-path="url(#l6-front)" fill="none">
+          <ellipse cx="600" cy="380" rx="470" ry="96" stroke="rgba(232,210,176,.26)" stroke-width="30"/>
+          <ellipse cx="600" cy="380" rx="420" ry="84" stroke="rgba(240,220,186,.42)" stroke-width="22"/>
+          <ellipse cx="600" cy="380" rx="372" ry="73" stroke="rgba(232,210,176,.22)" stroke-width="14"/>
+          <ellipse class="l6-shim" cx="600" cy="380" rx="420" ry="84" stroke="rgba(255,244,222,.9)" stroke-width="3"/>
+        </g>
+      </g>
+      <g class="l6-moon"><circle cx="230" cy="250" r="11" fill="#d8cdbb"/><circle cx="234" cy="247" r="11" fill="#07080f" opacity=".55"/></g>
+    </svg>
+      <div class="l6-shore"><div class="l6-glint"></div></div>
+      <svg class="l6-couple" viewBox="0 0 400 200" aria-hidden="true">
+      <g fill="#090a12" stroke="rgba(232,200,154,.55)" stroke-width="1.2">
+        <circle cx="46" cy="160" r="30" fill="none" stroke="#3a3d55" stroke-width="5"/><circle cx="120" cy="160" r="30" fill="none" stroke="#3a3d55" stroke-width="5"/>
+        <path d="M46 160 L74 112 L112 112 L120 160 M74 112 L84 160 M106 98 L112 112 M66 104 h16" fill="none" stroke="#3a3d55" stroke-width="5" stroke-linecap="round"/>
+        <path d="M44 100 h40 l-6 22 h-28z" fill="#3a3d55" stroke="none"/>
+        <g stroke="none"><circle cx="50" cy="92" r="9" fill="#d98a9c"/><circle cx="64" cy="86" r="10" fill="#f1d1a8"/><circle cx="78" cy="92" r="9" fill="#e6a2b2"/><circle cx="58" cy="98" r="7" fill="#f4e2c8"/><circle cx="72" cy="98" r="7" fill="#c97f93"/></g>
+        <path d="M180 190 C182 170 190 152 200 142 C205 137 210 135 214 135 L222 135 C229 137 234 143 237 151 C241 163 245 177 249 190Z" fill="#cfc4b2" stroke="rgba(255,240,215,.75)"/>
+        <path d="M184 188 l-34 5" stroke="#cfc4b2" stroke-width="6" stroke-linecap="round"/>
+        <g transform="rotate(9 218 136)"><path d="M207 112 C206 126 210 136 218 138 C226 136 230 126 229 112Z" fill="#17121a"/><circle cx="218" cy="111" r="12" fill="#17121a"/><circle cx="217" cy="97" r="6" fill="#17121a"/><circle cx="224" cy="96" r="2.4" fill="#f2e6cf" stroke="none"/></g>
+        <path d="M252 190 C250 166 252 148 258 139 C264 131 275 128 284 128 C295 128 303 134 307 145 C311 159 311 176 309 190Z"/>
+        <rect x="274" y="116" width="12" height="16" rx="5"/>
+        <circle cx="280" cy="108" r="14"/>
+        <path d="M300 190 l20 2" stroke="#090a12" stroke-width="8" stroke-linecap="round"/>
+      </g>
+    </svg>
+      <svg class="l6-couple refl" viewBox="0 0 400 200" aria-hidden="true">
+      <g fill="#090a12" stroke="rgba(232,200,154,.55)" stroke-width="1.2">
+        <circle cx="46" cy="160" r="30" fill="none" stroke="#3a3d55" stroke-width="5"/><circle cx="120" cy="160" r="30" fill="none" stroke="#3a3d55" stroke-width="5"/>
+        <path d="M46 160 L74 112 L112 112 L120 160 M74 112 L84 160 M106 98 L112 112 M66 104 h16" fill="none" stroke="#3a3d55" stroke-width="5" stroke-linecap="round"/>
+        <path d="M44 100 h40 l-6 22 h-28z" fill="#3a3d55" stroke="none"/>
+        <g stroke="none"><circle cx="50" cy="92" r="9" fill="#d98a9c"/><circle cx="64" cy="86" r="10" fill="#f1d1a8"/><circle cx="78" cy="92" r="9" fill="#e6a2b2"/><circle cx="58" cy="98" r="7" fill="#f4e2c8"/><circle cx="72" cy="98" r="7" fill="#c97f93"/></g>
+        <path d="M180 190 C182 170 190 152 200 142 C205 137 210 135 214 135 L222 135 C229 137 234 143 237 151 C241 163 245 177 249 190Z" fill="#cfc4b2" stroke="rgba(255,240,215,.75)"/>
+        <path d="M184 188 l-34 5" stroke="#cfc4b2" stroke-width="6" stroke-linecap="round"/>
+        <g transform="rotate(9 218 136)"><path d="M207 112 C206 126 210 136 218 138 C226 136 230 126 229 112Z" fill="#17121a"/><circle cx="218" cy="111" r="12" fill="#17121a"/><circle cx="217" cy="97" r="6" fill="#17121a"/><circle cx="224" cy="96" r="2.4" fill="#f2e6cf" stroke="none"/></g>
+        <path d="M252 190 C250 166 252 148 258 139 C264 131 275 128 284 128 C295 128 303 134 307 145 C311 159 311 176 309 190Z"/>
+        <rect x="274" y="116" width="12" height="16" rx="5"/>
+        <circle cx="280" cy="108" r="14"/>
+        <path d="M300 190 l20 2" stroke="#090a12" stroke-width="8" stroke-linecap="round"/>
+      </g>
+    </svg>
+      </div>
+      <div class="l6-wrap"><div class="l6-copy">
+        <span class="l6-kicker">Edição única · Geferson & Geovanna</span>
+        <h2>Nós.</h2>
+        <p class="l6-sub">Uma história em capítulos.</p>
+        <p class="l6-lead">Começou em 4 de junho de 2026 e ainda está sendo escrita. O primeiro capítulo já está disponível. Os próximos, só quem estiver do meu lado vai descobrir.</p>
+        <div class="l6-ctas"><a class="l6-btn main" href="#l6-cap1">Ler o capítulo 1</a><a class="l6-btn" href="#l6-lista">Reservar o próximo</a></div>
+      </div></div>
+    </section>
+
+    <section class="l6-band" style="padding-top:0"><div class="l6-wrap">
+      <div class="l6-stats">
+        <div><b id="l6-days">0</b><span>dias de história</span></div>
+        <div><b>1 de ?</b><span>capítulos lançados</span></div>
+        <div><b>100%</b><span>compatíveis</span></div>
+        <div><b>∞</b><span>de autonomia</span></div>
+      </div>
+    </div></section>
+
+    <section class="l6-band"><div class="l6-wrap">
+      <h3 class="l6-h">Especificações</h3>
+      <p class="l6-p">Projetado para durar. Testado em pôr do sol na roça, sessões de filme com delivery e conversas que parecem sempre a primeira.</p>
+      <div class="l6-feats">
+        <article class="l6-feat"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="7" fill="#e8c89a"/><g stroke="#e8c89a" stroke-width="2" stroke-linecap="round"><path d="M17 3v4M17 27v4M3 17h4M27 17h4M7 7l3 3M24 24l3 3M27 7l-3 3M10 24l-3 3"/></g></svg><h3>Atualização diária</h3><p>Todo dia sai uma versão nova de nós, com mais carinho e menos bugs.</p></article>
+        <article class="l6-feat"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 29 C17 29 4 21 4 12 C4 7 8 4 12 4 C14.5 4 16 5.5 17 7 C18 5.5 19.5 4 22 4 C26 4 30 7 30 12 C30 21 17 29 17 29Z" fill="#e79aab"/></svg><h3>Suporte 24 horas</h3><p>Atendimento por abraço, mensagem ou ligação. Sem fila de espera.</p></article>
+        <article class="l6-feat"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="13" cy="17" r="9" fill="none" stroke="#e8c89a" stroke-width="2.4"/><circle cx="21" cy="17" r="9" fill="none" stroke="#e79aab" stroke-width="2.4"/></svg><h3>Compatibilidade total</h3><p>Funciona em dias bons, dias difíceis, na roça, no cinema e no sofá.</p></article>
+        <article class="l6-feat"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3 L29 8 V16 C29 24 23 29 17 31 C11 29 5 24 5 16 V8Z" fill="none" stroke="#e8c89a" stroke-width="2.4"/><path d="M12 17 l4 4 l7 -8" fill="none" stroke="#e79aab" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Garantia estendida</h3><p>Cobertura contra saudade, tristeza e qualquer dia mais pesado.</p></article>
+      </div>
+    </div></section>
+
+    <section class="l6-band"><div class="l6-wrap">
+      <h3 class="l6-h">Calendário de lançamentos</h3>
+      <p class="l6-p">Cada capítulo chega na hora certa. Alguns ainda estão sendo escritos.</p>
+      <ol class="l6-road">
+        <li class="on"><span class="n">1</span><div><div class="t">O começo</div><div class="d">Lançado em 04.06.2026</div></div><span class="tag">Disponível</span></li>
+        <li class="lock"><span class="n">2</span><div><div class="t" aria-hidden="true">Uma surpresa no caminho</div><div class="d">Título em segredo</div></div><span class="tag">Em desenvolvimento</span></li>
+        <li class="lock"><span class="n">3</span><div><div class="t" aria-hidden="true">Mais um passo juntos</div><div class="d">Título em segredo</div></div><span class="tag">Confidencial</span></li>
+        <li class="final"><span class="n">?</span><div><div class="t">O capítulo mais especial</div><div class="d">Data de lançamento: segredo</div></div><span class="tag">Em breve</span></li>
+      </ol>
+      <div class="l6-prog"><span>Escrita da história</span><div class="l6-bar"><i></i></div></div>
+    </div></section>
+
+    <section class="l6-band" id="l6-cap1"><div class="l6-wrap">
+      <article class="l6-chapter">
+        <div class="meta">Capítulo 1 · O começo</div>
+        <p>Era 4 de junho de 2026 quando a gente se conheceu. Nenhum dos dois sabia, mas naquele dia começava a história mais bonita que eu já vivi.</p>
+        <p>Depois vieram as conversas que parecem sempre a primeira, o pôr do sol na roça, as fotos, os planos de viagem e os fins de semana de filme e delivery.</p>
+        <p>Este é só o primeiro capítulo. O resto eu quero escrever com você, um dia de cada vez.</p>
+        <div class="sig">Geferson</div>
+      </article>
+    </div></section>
+
+    <section class="l6-band" id="l6-lista"><div class="l6-wrap">
+      <div class="l6-res" id="l6-res">
+        <h3 class="l6-h">Lista de espera do capítulo 2</h3>
+        <div class="seat">1 vaga</div>
+        <p class="l6-p" style="margin:0">Exclusiva, intransferível e reservada para uma pessoa só: você.</p>
+        <button class="l6-btn main" type="button" id="l6-reserve">Garantir minha vaga</button>
+        <div class="ok" role="status" aria-live="polite"><b>Vaga garantida.</b> Você vai ser a primeira a saber quando o próximo capítulo for lançado. Até lá, fica do meu lado.</div>
+      </div>
+    </div></section>
+
+    <footer class="l6-wrap l6-foot">
+      <span>NÓS · Produto exclusivo, unidade única, não vendido separadamente. Feito à mão por Geferson.</span>
+      <button type="button" id="close6">Voltar ao início</button>
+    </footer>
+  </div>
+</section>
+
 <script>
 const START = new Date(2026, 5, 4, 0, 0, 0); // dia em que se conheceram (ano, mês-1, dia)
 const REASONS = [
@@ -1276,7 +1526,7 @@ const Music = (() => {
     set(k, v) { try { localStorage.setItem('geo-' + k, v); } catch (e) {} }
   };
   if (location.hash === '#zerar') {
-    ['attempts', 'first', 'passed', 'gift', 'pass-attempt', 'pass-score'].forEach(k => { try { localStorage.removeItem('geo-' + k); } catch (e) {} });
+    ['attempts', 'first', 'passed', 'gift', 'pass-attempt', 'pass-score', 'vaga'].forEach(k => { try { localStorage.removeItem('geo-' + k); } catch (e) {} });
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
   }
   const $ = id => document.getElementById(id);
@@ -1384,7 +1634,7 @@ const Music = (() => {
         ${badge()}
         <p class="lead">Você chegou até o fim! Agora vou te contar um segredo: se tivesse acertado de primeira, você teria o direito de escolher um destes presentes.</p>
         ${giftHTML(true)}
-        <div class="note-card"><p>Mas como não acertou de primeira, quem vai escolher o presente sou eu.</p><span class="hand">Pode esperar que vem coisa boa.</span></div></div>`;
+        <div class="note-card"><p>Mas como não acertou de primeira, quem vai escolher o presente sou eu.</p><span class="hand">Pode esperar que vem coisa boa.</span></div><button class="cta" type="button" data-go6>Tem mais uma coisa…</button></div>`;
     }
   }
   function chosenView(id) {
@@ -1394,17 +1644,73 @@ const Music = (() => {
       <h2>Escolha feita!</h2>
       ${badge()}
       ${giftHTML(true, id)}
-      <div class="note-card"><p>Você escolheu: <strong>${esc(g.name)}</strong>.</p><span class="hand">Tira um print dessa tela e me manda. O resto é comigo.</span></div></div>`;
+      <div class="note-card"><p>Você escolheu: <strong>${esc(g.name)}</strong>.</p><span class="hand">Tira um print dessa tela e me manda. O resto é comigo.</span></div><button class="cta" type="button" data-go6>Tem mais uma coisa…</button></div>`;
   }
 
   function closeAll() {
     [L5, L4].forEach(hide);
+    const l6 = document.getElementById('layer6'); if (l6 && !l6.hidden) { l6.classList.remove('show'); setTimeout(() => { l6.hidden = true; }, 800); }
     const l3 = $('layer3'), l2 = $('layer2');
     if (!l3.hidden) l3.querySelector('#close3').click();
     if (!l2.hidden) l2.querySelector('#close2').click();
     window.scrollTo({ top: 0 });
   }
   $('close4').onclick = closeAll; $('close5').onclick = closeAll;
+})();
+
+/* Parte 6: lançamento "Nós" */
+(() => {
+  const L6 = document.getElementById('layer6'), cv = document.getElementById('cosmos');
+  const ctx = cv.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, dpr = 1, stars = [], shoot = null, nextShoot = 0, raf = 0, vy = 0, lastTop = 0;
+  function size() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2); W = L6.clientWidth; H = L6.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(420, W * H / 2600));
+    stars = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random() * .9 + .1, t: Math.random() * 6.28, s: Math.random() * .03 + .01 }));
+  }
+  function frame(ts) {
+    ctx.clearRect(0, 0, W, H);
+    const g = ctx.createRadialGradient(W * .7, H * .2, 0, W * .7, H * .2, Math.max(W, H));
+    g.addColorStop(0, 'rgba(60,48,88,.35)'); g.addColorStop(1, 'rgba(7,8,15,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    vy *= .9;
+    for (const p of stars) {
+      p.x -= p.z * .18; p.y += p.z * (.06 + vy * .4);
+      if (p.x < -2) p.x = W + 2; if (p.y > H + 2) p.y = -2; if (p.y < -2) p.y = H + 2;
+      p.t += p.s; const a = .35 + .65 * Math.abs(Math.sin(p.t));
+      const r = p.z * 1.5;
+      ctx.fillStyle = p.z > .8 ? `rgba(255,236,206,${a})` : `rgba(220,226,255,${a * .8})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.fill();
+      if (p.z > .92) { ctx.strokeStyle = `rgba(255,240,215,${a * .5})`; ctx.lineWidth = .6; ctx.beginPath(); ctx.moveTo(p.x - 5, p.y); ctx.lineTo(p.x + 5, p.y); ctx.moveTo(p.x, p.y - 5); ctx.lineTo(p.x, p.y + 5); ctx.stroke(); }
+    }
+    if (!shoot && ts > nextShoot) { shoot = { x: Math.random() * W * .8 + W * .2, y: Math.random() * H * .35, l: 0 }; }
+    if (shoot) {
+      shoot.l += 1; const k = shoot.l / 40, len = 120;
+      const x = shoot.x - k * 340, y = shoot.y + k * 140;
+      const gr = ctx.createLinearGradient(x, y, x + len, y - len * .41);
+      gr.addColorStop(0, 'rgba(255,244,222,.95)'); gr.addColorStop(1, 'rgba(255,244,222,0)');
+      ctx.strokeStyle = gr; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + len, y - len * .41); ctx.stroke();
+      if (shoot.l > 40) { shoot = null; nextShoot = ts + 2500 + Math.random() * 3500; }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  function start() { size(); cancelAnimationFrame(raf); if (still) { frame(0); cancelAnimationFrame(raf); } else raf = requestAnimationFrame(frame); }
+  window.addEventListener('resize', () => { if (!L6.hidden) start(); });
+  L6.addEventListener('scroll', () => { const t = L6.scrollTop; vy = Math.max(-3, Math.min(3, (t - lastTop) * .05)); lastTop = t; }, { passive: true });
+
+  const d0 = new Date(2026, 5, 4), today = new Date(); today.setHours(0, 0, 0, 0);
+  document.getElementById('l6-days').textContent = Math.max(0, Math.round((today - d0) / 864e5));
+
+  const res = document.getElementById('l6-res');
+  try { if (localStorage.getItem('geo-vaga') === '1') res.classList.add('done'); } catch (e) {}
+  document.getElementById('l6-reserve').addEventListener('click', () => { res.classList.add('done'); try { localStorage.setItem('geo-vaga', '1'); } catch (e) {} });
+  L6.querySelectorAll('a[href^="#l6-"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const el = document.getElementById(a.getAttribute('href').slice(1)); if (el) el.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); }));
+
+  function open6() { L6.hidden = false; L6.scrollTop = 0; start(); requestAnimationFrame(() => requestAnimationFrame(() => L6.classList.add('show'))); }
+  function close6() { L6.classList.remove('show'); setTimeout(() => { L6.hidden = true; cancelAnimationFrame(raf); }, 800); }
+  document.getElementById('final-stage').addEventListener('click', e => { if (e.target.closest('[data-go6]')) open6(); });
+  document.getElementById('close6').addEventListener('click', () => { close6(); document.getElementById('close5').click(); });
 })();
 </script>
 </body>
