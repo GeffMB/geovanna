@@ -501,6 +501,12 @@ html.layer-open, html.layer-open body { overflow: hidden; }
 @keyframes orbit { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .l6-glint, .l6-bar i, .l6-shim, .l6-bands, .l6-moon, .l6-chip i { animation: none; } .layer6 { scroll-behavior: auto; } }
 
+/* Parte 6: planeta em 3D (WebGL) */
+.l6-scene #planet3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.4s ease; }
+.l6-scene.gl #planet3d { opacity: 1; }
+.l6-scene.gl .l6-planet { opacity: 0; transition: opacity 1s ease; }
+.l6-scene .l6-shore { z-index: 1; } .l6-scene .l6-couple { z-index: 2; }
+
 footer { text-align: center; color: var(--muted); font-size: 13px; }
 
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } #petals { display: none; } }
@@ -1144,6 +1150,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; }
     </div></header>
 
     <section class="l6-hero"><div class="l6-scene">
+      <canvas id="planet3d" aria-hidden="true"></canvas>
       <svg class="l6-planet" viewBox="0 0 1000 760" aria-hidden="true">
       <defs>
         <radialGradient id="l6-pl" cx="34%" cy="30%" r="75%"><stop offset="0" stop-color="#f7e7cb"/><stop offset=".5" stop-color="#cfa979"/><stop offset="1" stop-color="#5b4430"/></radialGradient>
@@ -1711,6 +1718,206 @@ const Music = (() => {
   function close6() { L6.classList.remove('show'); setTimeout(() => { L6.hidden = true; cancelAnimationFrame(raf); }, 800); }
   document.getElementById('final-stage').addEventListener('click', e => { if (e.target.closest('[data-go6]')) open6(); });
   document.getElementById('close6').addEventListener('click', () => { close6(); document.getElementById('close5').click(); });
+})();
+
+/* Parte 6: planeta realista em 3D, carregado só quando a parte 6 abre */
+(() => {
+  const L6 = document.getElementById('layer6'), scene3 = L6.querySelector('.l6-scene'), cv = document.getElementById('planet3d');
+  const BASE = 'https://cdn.jsdelivr.net/npm/three@0.128.0/';
+  const LIBS = ['build/three.min.js', 'examples/js/shaders/CopyShader.js', 'examples/js/shaders/LuminosityHighPassShader.js',
+    'examples/js/postprocessing/EffectComposer.js', 'examples/js/postprocessing/RenderPass.js', 'examples/js/postprocessing/ShaderPass.js', 'examples/js/postprocessing/UnrealBloomPass.js'];
+  let state = 'idle', app = null, raf = 0, visible = true;
+  const load = src => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); });
+  async function boot() {
+    if (state !== 'idle') return; state = 'loading';
+    try {
+      const t = document.createElement('canvas'); if (!(t.getContext('webgl2') || t.getContext('webgl'))) throw 0;
+      for (const f of LIBS) { if (f.startsWith('build') && window.THREE) continue; await load(BASE + f); }
+      app = build(); state = 'ready'; scene3.classList.add('gl'); loop();
+    } catch (e) { state = 'failed'; }
+  }
+
+  // ruído suave e periódico em x, para a textura do planeta dar a volta sem emenda
+  function hash(x, y) { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; }
+  function vn(x, y, P) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const X0 = ((xi % P) + P) % P, X1 = (X0 + 1) % P, a = hash(X0, yi), b = hash(X1, yi), c = hash(X0, yi + 1), d = hash(X1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
+  function fbm(x, y, P) { let s = 0, amp = .5, f = 1; for (let i = 0; i < 4; i++) { s += amp * vn(x * f, y * f, P * f); amp *= .5; f *= 2; } return s; }
+
+  function planetTexture(THREE) {
+    const W = 1024, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'), img = g.createImageData(W, H), d = img.data;
+    const SPOTS = [[.62, .63, 9, 26, -.28], [.18, .42, 14, 40, .55], [.4, .7, 12, 34, .45], [.86, .36, 10, 30, -.22], [.05, .58, 18, 48, .5], [.72, .48, 22, 60, .4]];
+    const pal = [[236,222,196],[220,192,150],[196,160,116],[228,206,170],[178,138,96],[214,186,142],[200,166,122],[160,122,86]];
+    const lerp = (a, b, t) => a + (b - a) * t;
+    for (let y = 0; y < H; y++) {
+      const v = y / H, lat = Math.abs(v - .5) * 2;
+      for (let x = 0; x < W; x++) {
+        const u = x / W;
+        const n = fbm(u * 6, v * 6, 6), w = fbm(u * 18 + 7, v * 60, 18);
+        let t = v + (n - .5) * .022 + (w - .5) * .007 + Math.sin(u * 6.283 * 2 + v * 30) * .003;
+        const k0 = (t * 6 + .25 * Math.sin(t * 23)) % 1, k = k0 < 0 ? k0 + 1 : k0, f = k * (pal.length - 1), i = Math.floor(f), m = f - i;
+        const A = pal[i], B = pal[Math.min(i + 1, pal.length - 1)];
+        let r = lerp(A[0], B[0], m), gg = lerp(A[1], B[1], m), b = lerp(A[2], B[2], m);
+        const fine = 1 + Math.sin(t * 700) * .018 + (w - .5) * .1 + (n - .5) * .08;
+        const pole = 1 - Math.pow(lat, 6) * .55;
+        let st = 0, lt = 0;
+        for (const [su, sv, sw, sh, k] of SPOTS) { let du = Math.abs(u - su); du = Math.min(du, 1 - du); const e = Math.exp(-((du * sw) ** 2 + ((v - sv) * sh) ** 2)); if (k > 0) lt += e * k; else st += e * -k; }
+        const wav = 1 + Math.sin(u * 6.283 * 9 + Math.floor(t * 6) * 2.1) * .03;
+        r = (r * fine * pole * wav) * (1 - st) + lt * 70; gg = (gg * fine * pole * wav) * (1 - st * 1.1) + lt * 62; b = (b * fine * pole * wav * (1 + Math.pow(lat, 4) * .25)) * (1 - st * 1.2) + lt * 50;
+        const o = (y * W + x) * 4; d[o] = Math.min(255, r); d[o + 1] = Math.min(255, gg); d[o + 2] = Math.min(255, b); d[o + 3] = 255;
+      }
+    }
+    g.putImageData(img, 0, 0);
+    const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4; return tex;
+  }
+  function ringTexture(THREE, inner, outer) {
+    const S = 2048, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), C = S / 2, k = C / outer;
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 1400; i++) {
+      const r = (inner + Math.random() * (outer - inner)) * k, band = (r / k - inner) / (outer - inner);
+      const teal = band > .52 && band < .6 && Math.random() < .6;
+      const col = teal ? '120,200,255' : (Math.random() < .3 ? '255,140,60' : '255,205,140');
+      g.strokeStyle = `rgba(${col},${(Math.random() * .09 + .02) * (band < .08 ? .4 : 1)})`;
+      g.lineWidth = Math.random() * 2.2 + .4;
+      const st = Math.random() * 6.283, len = Math.random() < .5 ? 6.283 : Math.random() * 2.4 + .3;
+      g.beginPath(); g.arc(C, C, r, st, st + len); g.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; return tex;
+  }
+  function cloud(THREE, rgb, seed) {
+    const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+    let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 140; i++) {
+      const x = S / 2 + (rnd() - .5) * S * .62, y = S / 2 + (rnd() - .5) * S * .62, r = rnd() * S * .2 + S * .04;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${rgb},${rnd() * .07 + .02})`); gr.addColorStop(1, `rgba(${rgb},0)`);
+      g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    }
+    return new THREE.CanvasTexture(c);
+  }
+
+  function build() {
+    const T = window.THREE, small = Math.min(innerWidth, innerHeight) < 700;
+    const renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75));
+    renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = .85;
+    renderer.setClearColor(0x000000, 0);
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(38, 1, .1, 400);
+
+    // estrelas ao fundo
+    const SN = small ? 2600 : 4200, sp = new Float32Array(SN * 3), ss = new Float32Array(SN), sc = new Float32Array(SN * 3);
+    for (let i = 0; i < SN; i++) {
+      const th = Math.random() * 6.283, ph = Math.acos(2 * Math.random() - 1), R = 120 + Math.random() * 60;
+      sp[i * 3] = R * Math.sin(ph) * Math.cos(th); sp[i * 3 + 1] = R * Math.cos(ph); sp[i * 3 + 2] = R * Math.sin(ph) * Math.sin(th);
+      ss[i] = Math.random() ** 3 * 3.4 + 1.1; const w = Math.random();
+      sc.set(w < .2 ? [1, .78, .55] : w < .45 ? [.7, .82, 1] : [1, .97, .92], i * 3);
+    }
+    const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(sp, 3)); sg.setAttribute('aS', new T.BufferAttribute(ss, 1)); sg.setAttribute('aC', new T.BufferAttribute(sc, 3));
+    const starMat = new T.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uPix: { value: renderer.getPixelRatio() } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+      vertexShader: `attribute float aS; attribute vec3 aC; varying vec3 vC; varying float vA; uniform float uTime; uniform float uPix;
+        void main(){ vC=aC; vA=.55+.45*sin(uTime*1.7+position.x*.37+position.y*.21); vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize=aS*uPix; gl_Position=projectionMatrix*mv; }`,
+      fragmentShader: `varying vec3 vC; varying float vA; void main(){ float d=length(gl_PointCoord-.5); float a=smoothstep(.5,.0,d); gl_FragColor=vec4(vC*a*vA,a*vA); }` });
+    const stars = new T.Points(sg, starMat); scene.add(stars);
+
+    // nebulosas (inspiradas nos Pilares da Criação): nuvens azuis e laranja que derivam devagar
+    const nebs = [];
+    [['40,110,255', 3, -60, 22, -120, 110], ['255,120,30', 7, 55, -18, -125, 95], ['30,90,220', 11, 70, 34, -135, 120], ['255,150,60', 13, -55, -28, -110, 70]].forEach(([rgb, seed, x, y, z, sc2]) => {
+      const m = new T.SpriteMaterial({ map: cloud(T, rgb, seed), transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .26, toneMapped: false });
+      const sp2 = new T.Sprite(m); sp2.position.set(x, y, z); sp2.scale.set(sc2, sc2, 1); sp2.userData = { x, y, r: Math.random() * 6 }; scene.add(sp2); nebs.push(sp2);
+    });
+
+    // sistema do planeta (eixo inclinado)
+    const sys = new T.Group(); scene.add(sys);
+    sys.rotation.set(.34, 0, -.42);
+    const R = 2;
+    const planet = new T.Mesh(new T.SphereGeometry(R, 128, 96), new T.MeshStandardMaterial({ map: planetTexture(T), roughness: 1, metalness: 0 }));
+    sys.add(planet);
+    const atmo = new T.Mesh(new T.SphereGeometry(R * 1.045, 96, 64), new T.ShaderMaterial({ side: T.BackSide, transparent: true, blending: T.AdditiveBlending, depthWrite: false,
+      uniforms: { c: { value: new T.Color(1.0, .72, .42) }, uL: { value: new T.Vector3(0, 0, 1) } },
+      vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
+      fragmentShader: `uniform vec3 c; uniform vec3 uL; varying vec3 vN; varying vec3 vV; void main(){ float lit=clamp(dot(vN,uL)+.15,0.,1.); float i=pow(max(.0,.7-dot(vN,vV)),3.5)*lit; gl_FragColor=vec4(c*i*.7,i*.6); }` }));
+    sys.add(atmo);
+
+    // disco de anéis (fios) + partículas orbitando
+    const RI = R * 1.32, RO = R * 2.7;
+    const disk = new T.Mesh(new T.RingGeometry(RI, RO, 256, 1), new T.MeshBasicMaterial({ map: ringTexture(T, RI, RO), transparent: true, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending, opacity: .6 }));
+    disk.rotation.x = -Math.PI / 2; sys.add(disk);
+    const PN = small ? 26000 : 52000, pr = new Float32Array(PN), pa = new Float32Array(PN), ps = new Float32Array(PN), py = new Float32Array(PN), pc = new Float32Array(PN * 3), pp = new Float32Array(PN * 3);
+    const dens = b => (b < .06 ? .25 : 1) * (Math.abs(b - .44) < .025 ? .05 : 1) * (.55 + .45 * Math.sin(b * 60) ** 2) * (b > .9 ? .5 : 1);
+    for (let i = 0; i < PN; i++) {
+      let r, b; do { b = Math.random(); } while (Math.random() > dens(b)); r = RI + b * (RO - RI);
+      pr[i] = r; pa[i] = Math.random() * 6.283; py[i] = (Math.random() - .5) * .03;
+      ps[i] = Math.random() < .015 ? Math.random() * 3 + 2.4 : Math.random() ** 2 * 1.6 + .5;
+      const teal = b > .52 && b < .6 && Math.random() < .5, hot = Math.random() < .28;
+      pc.set(teal ? [.45, .8, 1.1] : hot ? [1.25, .55, .2] : [1.15, .82, .48], i * 3);
+    }
+    const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pp, 3));
+    pg.setAttribute('aR', new T.BufferAttribute(pr, 1)); pg.setAttribute('aA', new T.BufferAttribute(pa, 1)); pg.setAttribute('aS', new T.BufferAttribute(ps, 1));
+    pg.setAttribute('aY', new T.BufferAttribute(py, 1)); pg.setAttribute('aC', new T.BufferAttribute(pc, 3));
+    pg.boundingSphere = new T.Sphere(new T.Vector3(), RO * 1.2);
+    const ringMat = new T.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uPix: { value: renderer.getPixelRatio() }, uR: { value: RI } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+      vertexShader: `attribute float aR; attribute float aA; attribute float aS; attribute float aY; attribute vec3 aC; uniform float uTime; uniform float uPix; uniform float uR; varying vec3 vC; varying float vA;
+        void main(){ float w=.32*pow(uR/aR,1.5); float a=aA-uTime*w; vec3 p=vec3(cos(a)*aR,aY,sin(a)*aR);
+          vec4 mv=modelViewMatrix*vec4(p,1.); gl_PointSize=aS*uPix*(9./-mv.z); vC=aC; vA=.65+.35*sin(uTime*3.+aA*40.); gl_Position=projectionMatrix*mv; }`,
+      fragmentShader: `varying vec3 vC; varying float vA; void main(){ float d=length(gl_PointCoord-.5); float a=smoothstep(.5,.0,d); gl_FragColor=vec4(vC*a*vA,a*vA); }` });
+    const ring = new T.Points(pg, ringMat); sys.add(ring);
+
+    // poeira cósmica: brasas que flutuam perto da câmera
+    const EN = small ? 380 : 700, ep = new Float32Array(EN * 3), es = new Float32Array(EN), ec = new Float32Array(EN * 3);
+    for (let i = 0; i < EN; i++) { ep.set([(Math.random() - .5) * 26, (Math.random() - .5) * 18, (Math.random() - .5) * 16 - 2], i * 3); es[i] = Math.random() * 2.6 + .6; ec.set(Math.random() < .7 ? [1.2, .62, .25] : [.6, .8, 1.1], i * 3); }
+    const eg = new T.BufferGeometry(); eg.setAttribute('position', new T.BufferAttribute(ep, 3)); eg.setAttribute('aS', new T.BufferAttribute(es, 1)); eg.setAttribute('aC', new T.BufferAttribute(ec, 3));
+    const emberMat = new T.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uPix: { value: renderer.getPixelRatio() } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+      vertexShader: `attribute float aS; attribute vec3 aC; uniform float uTime; uniform float uPix; varying vec3 vC; varying float vA;
+        void main(){ vec3 p=position; p.x=mod(p.x-uTime*.22+13.,26.)-13.; p.y+=sin(uTime*.4+position.x)*.35; p.z+=cos(uTime*.3+position.y)*.3;
+          vec4 mv=modelViewMatrix*vec4(p,1.); gl_PointSize=aS*uPix*(12./-mv.z); vC=aC; vA=.4+.6*abs(sin(uTime*1.3+position.z*3.)); gl_Position=projectionMatrix*mv; }`,
+      fragmentShader: `varying vec3 vC; varying float vA; void main(){ float d=length(gl_PointCoord-.5); float a=pow(smoothstep(.5,.0,d),1.6); gl_FragColor=vec4(vC*a*vA,a*vA); }` });
+    scene.add(new T.Points(eg, emberMat));
+
+    // luz: sol à esquerda, um pouco à frente; azul fraco de preenchimento
+    const sun = new T.DirectionalLight(0xfff1dc, 1.9); sun.position.set(-9, 3.5, -.5); scene.add(sun);
+    scene.add(new T.AmbientLight(0x2a3550, .22));
+
+    const composer = new T.EffectComposer(renderer); composer.addPass(new T.RenderPass(scene, cam));
+    const bloom = new T.UnrealBloomPass(new T.Vector2(256, 256), .6, .5, .8); composer.addPass(bloom);
+
+    function resize() {
+      const w = scene3.clientWidth, h = scene3.clientHeight; if (!w || !h) return;
+      renderer.setSize(w, h, false); composer.setSize(w, h); bloom.setSize(w, h); cam.aspect = w / h;
+      const portrait = w / h < 1.1;
+      cam.fov = portrait ? 46 : 34; cam.updateProjectionMatrix();
+      app && (app.portrait = portrait);
+    }
+    const ro = new ResizeObserver(resize); ro.observe(scene3);
+    const clock = new T.Clock();
+    return { T, renderer, scene, cam, composer, planet, atmo, sun, disk, stars, nebs, starMat, ringMat, emberMat, sys, clock, resize, portrait: true };
+  }
+
+  function loop() {
+    cancelAnimationFrame(raf);
+    const step = () => {
+      if (!app || L6.hidden) return;
+      raf = requestAnimationFrame(step);
+      if (!visible) return;
+      const t = app.clock.getElapsedTime();
+      app.planet.rotation.y = t * .12;
+      app.disk.rotation.z = -t * .035;
+      app.stars.rotation.y = t * .004; app.stars.rotation.x = t * .0015;
+      app.starMat.uniforms.uTime.value = t; app.ringMat.uniforms.uTime.value = t; app.emberMat.uniforms.uTime.value = t;
+      app.nebs.forEach((n, i) => { const u = n.userData; n.position.x = u.x + Math.sin(t * .03 + i) * 6; n.position.y = u.y + Math.cos(t * .025 + i) * 3; n.material.rotation = u.r + t * .01 * (i % 2 ? 1 : -1); });
+      const P = app.portrait, cx = P ? 1.1 : 2.6, cy = P ? 1.25 : .55, dist = P ? 14 : 11;
+      app.cam.position.set(cx - 1.4 + Math.sin(t * .07) * .35, cy + .9 + Math.sin(t * .05) * .2, dist);
+      app.cam.lookAt(cx * .05 - .35, cy * .25, 0);
+      app.sys.position.set(cx, cy, 0);
+      app.cam.updateMatrixWorld(); app.atmo.material.uniforms.uL.value.copy(app.sun.position).normalize().transformDirection(app.cam.matrixWorldInverse);
+      app.composer.render();
+    };
+    app.resize(); step();
+  }
+
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { root: L6 }).observe(scene3);
+  new MutationObserver(() => { if (!L6.hidden) { if (state === 'idle') boot(); else if (state === 'ready') loop(); } else cancelAnimationFrame(raf); })
+    .observe(L6, { attributes: true, attributeFilter: ['hidden'] });
 })();
 </script>
 </body>
